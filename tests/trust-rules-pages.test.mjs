@@ -27,7 +27,7 @@ test('rules landing page shows implemented and reference rules plus comparison l
   assert.ok(html.includes('Historical public rules centered on legal tries'));
   assert.ok(html.includes('Wild 16'));
   assert.ok(html.includes('Different capture announcements and a built-in pawn-tries rule.'));
-  assert.ok(html.includes('Playable online: Berkeley, Berkeley + Any, Cincinnati, Wild 16, RAND, English, and CrazyKrieg. Historical and composition references are marked separately.'));
+  assert.ok(html.includes('Play Berkeley, Berkeley + Any, Cincinnati, Wild 16, RAND, English, Dutch / Can-I, and CrazyKrieg online.'));
   assert.ok(html.includes('RAND'));
   assert.ok(html.includes('Historical RAND reference from J. D. Williams'));
   assert.ok(html.includes('English'));
@@ -38,8 +38,8 @@ test('rules landing page shows implemented and reference rules plus comparison l
   assert.ok(html.includes('Dutch Can-I rules from BSG’s September 1983 booklet'));
   assert.ok(!html.includes('Historical composition note for the Dutch capture convention'));
   assert.ok(html.includes('/rules/comparison/'));
-  assert.equal((html.match(/Implemented online/g) || []).length, 6);
-  assert.equal((html.match(/Historical reference: not playable online yet/g) || []).length, 1);
+  assert.equal((html.match(/Implemented online/g) || []).length, 7);
+  assert.equal((html.match(/Historical reference: not playable online yet/g) || []).length, 0);
   assert.ok(html.includes('.rules-tile__meta li { justify-content: center; text-align: center; line-height: 1.25; }'));
   assert.ok(!html.includes('RAND rules'));
   assert.ok(!html.includes('Planned ruleset'));
@@ -121,9 +121,9 @@ test('comparison page links all published rulesets', () => {
     assert.equal(cells[5], dutchEntry.metadata[keys[index]], `Dutch column: ${row[1]}`);
     assert.notEqual(cells[6], cells[5], `CrazyKrieg column: ${row[1]}`);
   }
-  assert.ok(html.includes('whether the opponent hears it'));
-  assert.ok(html.includes('adds ‘with Can-I’; other captures do not identify the capturer'));
-  assert.ok(html.includes('En passant wording and square are unspecified'));
+  assert.ok(html.includes('Both players hear “Illegal move”'));
+  assert.ok(html.includes('Add “with Can-I” when a pawn captures after a positive answer that turn'));
+  assert.ok(html.includes('For en passant, announce the removed pawn’s square'));
   assert.ok(!html.includes('The known Dutch note identifies the capture square'));
 
   assert.ok(html.includes('Promoted pawns are announced as pawns because they enter reserve as pawns.'));

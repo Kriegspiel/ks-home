@@ -5,6 +5,10 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.5.9
+
+List Dutch / Can-I as playable in the rules directory and show the online referee conventions in the comparison. The Dutch rules page credits the BSG scan and invites historical corrections.
+
 ## ks-home v. 1.5.8
 
 - **Dutch / Can-I Rules**: publish the BSG 1983 source scan as a PDF, place Dutch
