@@ -18,6 +18,9 @@ test('build emits required public pages', () => {
   assert.ok(dutchHtml.includes('<h1>Dutch / Can-I rules</h1>'));
   assert.ok(dutchHtml.includes(`href="/${scanPath}"`));
   assert.ok(dutchHtml.includes('E. L. and T. d. R. of BSG'));
+  assert.ok(dutchHtml.includes('Our assumptions for online play'));
+  assert.ok(dutchHtml.includes('href="mailto:any@kriegspiel.org"'));
+  assert.ok(dutchHtml.includes('https://app.kriegspiel.org/lobby'));
   assert.ok(!/Lotgering|de Ruiter|outlook\.com|oceanworld\.nl/.test(dutchHtml), 'credit by initials without private correspondence');
   assert.ok(!fs.existsSync('dist/blog/kriegspiel-ruleset-history/index.html'), 'rules-history article remains an unpublished draft');
   assert.ok(!fs.existsSync(path.join(process.cwd(), 'dist', 'levels/index.html')), 'levels page should not be emitted');
