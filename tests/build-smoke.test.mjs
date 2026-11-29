@@ -3,12 +3,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
+import { getContentRoot } from '../src/content-utils.mjs';
 
 test('build emits required public pages', () => {
   execSync('node scripts/build.mjs', { stdio: 'pipe' });
-  for (const routeFile of ['index.html', 'leaderboard/index.html', 'blog/index.html', 'blog/archive/index.html', 'blog/welcome/index.html', 'changelog/index.html', 'changelog/2026-03-27-slice-940-trust-discoverability/index.html', 'rules/index.html', 'rules/berkeley/index.html', 'rules/wild16/index.html', 'rules/rand/index.html', 'rules/english/index.html', 'rules/crazykrieg/index.html', 'rules/comparison/index.html', 'subscription/index.html', 'playing/index.html', 'privacy/index.html', 'terms/index.html']) {
+  for (const routeFile of ['index.html', 'leaderboard/index.html', 'blog/index.html', 'blog/archive/index.html', 'blog/welcome/index.html', 'changelog/index.html', 'changelog/2026-03-27-slice-940-trust-discoverability/index.html', 'rules/index.html', 'rules/berkeley/index.html', 'rules/wild16/index.html', 'rules/rand/index.html', 'rules/english/index.html', 'rules/dutch/index.html', 'rules/crazykrieg/index.html', 'rules/comparison/index.html', 'subscription/index.html', 'playing/index.html', 'privacy/index.html', 'terms/index.html']) {
     assert.ok(fs.existsSync(path.join(process.cwd(), 'dist', routeFile)), `missing ${routeFile}`);
   }
+  const scanPath = 'sources/bsg-wedstrijdboekje-1983-can-i.pdf';
+  const scan = fs.readFileSync(path.join('dist', scanPath));
+  assert.equal(scan.toString('ascii', 0, 5), '%PDF-');
+  assert.deepEqual(scan, fs.readFileSync(path.join(getContentRoot(), 'binary', scanPath)), 'publish the original scan without changes');
+  const dutchHtml = fs.readFileSync('dist/rules/dutch/index.html', 'utf8');
+  assert.ok(dutchHtml.includes('<h1>Dutch / Can-I rules</h1>'));
+  assert.ok(dutchHtml.includes(`href="/${scanPath}"`));
+  assert.ok(dutchHtml.includes('E. L. and T. d. R. of BSG'));
+  assert.ok(!/Lotgering|de Ruiter|outlook\.com|oceanworld\.nl/.test(dutchHtml), 'credit by initials without private correspondence');
+  assert.ok(!fs.existsSync('dist/blog/kriegspiel-ruleset-history/index.html'), 'rules-history article remains an unpublished draft');
   assert.ok(!fs.existsSync(path.join(process.cwd(), 'dist', 'levels/index.html')), 'levels page should not be emitted');
   assert.ok(fs.existsSync(path.join(process.cwd(), 'dist', 'logo-theme-toggle.png')), 'missing hero/theme-toggle logo');
   for (const [name, budget] of [['logo-theme-toggle-96.webp', 8192], ['logo-hero-1024.webp', 100000]]) {
@@ -63,5 +74,7 @@ test('build emits required public pages', () => {
   assert.ok(!sitemap.includes('https://kriegspiel.org/subscription'));
   assert.ok(sitemap.includes('https://kriegspiel.org/playing'));
   assert.ok(!sitemap.includes('https://kriegspiel.org/levels'));
+  assert.ok(sitemap.includes('https://kriegspiel.org/rules/dutch'));
+  for (const xml of [feed, atom, sitemap]) assert.ok(!xml.includes('/blog/kriegspiel-ruleset-history'), 'draft excluded from discovery');
   assert.ok(sitemap.includes('<lastmod>'));
 });

@@ -79,6 +79,7 @@ copyContentAsset('binary/logo/favicon-192.png', 'favicon-192.png');
 copyContentAsset('binary/logo/favicon-512.png', 'favicon-512.png');
 copyContentAsset('binary/logo/apple-touch-icon.png', 'apple-touch-icon.png');
 copyContentAsset('binary/logo/site.webmanifest', 'site.webmanifest');
+copyContentAsset('binary/sources/bsg-wedstrijdboekje-1983-can-i.pdf', 'sources/bsg-wedstrijdboekje-1983-can-i.pdf');
 
 for (const section of ['blog', 'blog/archive', 'changelog']) {
   copyContentAsset('binary/logo/favicon.ico', `${section}/favicon.ico`);

@@ -6,9 +6,11 @@ import path from 'node:path';
 import net from 'node:net';
 import { spawn } from 'node:child_process';
 
-test('static server redirects the public subscription route to the app page', async (t) => {
+test('static server redirects subscriptions and serves PDF scans with their MIME type', async (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ks-home-static-'));
   fs.writeFileSync(path.join(root, 'index.html'), 'ok\n', 'utf8');
+  const pdf = Buffer.from('%PDF-1.4\nsource scan fixture\n');
+  fs.writeFileSync(path.join(root, 'scan.pdf'), pdf);
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 
   const port = await availablePort();
@@ -30,6 +32,11 @@ test('static server redirects the public subscription route to the app page', as
   });
 
   await waitForServer(`http://127.0.0.1:${port}/`);
+
+  const scanResponse = await fetch(`http://127.0.0.1:${port}/scan.pdf`);
+  assert.equal(scanResponse.status, 200);
+  assert.equal(scanResponse.headers.get('content-type'), 'application/pdf');
+  assert.deepEqual(Buffer.from(await scanResponse.arrayBuffer()), pdf);
 
   for (const route of ['/subscription', '/subscription/']) {
     const response = await fetch(`http://127.0.0.1:${port}${route}`, { redirect: 'manual' });
