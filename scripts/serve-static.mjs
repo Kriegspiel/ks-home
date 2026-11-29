@@ -16,7 +16,8 @@ const MIME_TYPES = new Map([
   [".jpeg", "image/jpeg"],
   [".webp", "image/webp"],
   [".gif", "image/gif"],
-  [".ico", "image/x-icon"]
+  [".ico", "image/x-icon"],
+  [".pdf", "application/pdf"]
 ]);
 
 const REDIRECTS = new Map([

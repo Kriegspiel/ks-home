@@ -44,7 +44,7 @@ test("shared link styling keeps button actions and navigation plain and ordinary
   assert.doesNotMatch(ctaHoverRule, /text-decoration/);
   assert.match(homeHtml, /<button[^>]*class="ks-board-toggle"/);
 
-  const comparisonHtml = renderRulesComparisonPage({});
+  const comparisonHtml = renderRulesComparisonPage([]);
   assert.match(comparisonHtml, /<a class="button-link button-link--secondary" href="\/rules\/berkeley">Berkeley rules<\/a>/);
   assert.match(comparisonHtml, /<a class="text-link" href="\/rules\/berkeley">Berkeley<\/a>/);
 });
@@ -101,7 +101,8 @@ test("renderShell falls back canonical paths and footer variants", () => {
   const gameFooter = footerGroupHtml(fallbackFooterHtml, "Game");
   assert.ok(gameFooter.includes('<a class="footer__link footer__link--external" href="https://app.kriegspiel.org/" target="_blank" rel="noreferrer noopener">Play online</a></li><li><a class="footer__link" href="/playing">Playing guide</a></li><li><a class="footer__link" href="/subscription">Subscription</a></li><li><a class="footer__link" href="/leaderboard">Leaderboard</a>'));
   assert.ok(fallbackFooterHtml.includes(">Rules</h2>"));
-  assert.ok(!fallbackFooterHtml.includes('<a href="/rules/dutch">Dutch</a>'));
+  assert.ok(fallbackFooterHtml.includes('<a class="footer__link" href="/rules/dutch">Dutch</a>'));
+  assert.ok(fallbackFooterHtml.indexOf('/rules/dutch') < fallbackFooterHtml.indexOf('/rules/crazykrieg'));
   assert.ok(fallbackFooterHtml.includes(">Communication</h2>"));
   assert.ok(fallbackFooterHtml.includes('<a class="footer__link" href="/feed.xml">RSS</a>'));
   assert.ok(fallbackFooterHtml.includes(">Development</h2>"));

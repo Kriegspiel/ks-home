@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getContentRoot, loadCollection } from '../src/content-utils.mjs';
 import { renderRulesPage, renderRuleDetailPage, renderRulesComparisonPage, renderSiteMarkdownPage } from '../src/pages.mjs';
+
+const dutchEntry = loadCollection(getContentRoot(), 'rules').find((entry) => entry.metadata.slug === 'dutch');
 
 test('rules landing page shows implemented and reference rules plus comparison link', () => {
   const html = renderRulesPage([
@@ -10,7 +13,7 @@ test('rules landing page shows implemented and reference rules plus comparison l
     { metadata: { slug: 'rand', title: 'RAND', summary: 'RAND reference.' }, body: '# Intro\n\n## Section Three' },
     { metadata: { slug: 'english', title: 'English kriegspiel rules', summary: 'Gambit Club rules.' }, body: '# Intro\n\n## Section Four' },
     { metadata: { slug: 'crazykrieg', title: 'CrazyKrieg / Crazyhouse Kriegspiel rules', summary: 'Crazyhouse Kriegspiel reference.' }, body: '# Intro\n\n## Section Five' },
-    { metadata: { slug: 'dutch', title: 'Dutch kriegspiel rules', summary: 'Historical composition note.' }, body: '# Intro\n\n## Section Six' }
+    dutchEntry
   ], []);
   assert.ok(html.includes('/rules/berkeley'));
   assert.ok(html.includes('/rules/cincinnati'));
@@ -32,7 +35,8 @@ test('rules landing page shows implemented and reference rules plus comparison l
   assert.ok(html.includes('CrazyKrieg'));
   assert.ok(html.includes('Crazyhouse mixed with Kriegspiel'));
   assert.ok(html.includes('Dutch'));
-  assert.ok(html.includes('Historical composition note for the Dutch capture convention'));
+  assert.ok(html.includes('Dutch Can-I rules from BSG’s September 1983 booklet'));
+  assert.ok(!html.includes('Historical composition note for the Dutch capture convention'));
   assert.ok(html.includes('/rules/comparison/'));
   assert.equal((html.match(/Implemented online/g) || []).length, 6);
   assert.equal((html.match(/Historical reference: not playable online yet/g) || []).length, 1);
@@ -44,8 +48,8 @@ test('rules landing page shows implemented and reference rules plus comparison l
   assert.ok(!html.includes('Work in progress, play soon'));
   assert.ok(!html.includes('rules-berkeley-r1'));
   assert.ok(!html.includes('Linked changelog'));
-  assert.ok(html.indexOf('>English</h2>') < html.indexOf('>CrazyKrieg</h2>'));
-  assert.ok(html.indexOf('>CrazyKrieg</h2>') < html.indexOf('>Dutch</h2>'));
+  assert.ok(html.indexOf('>English</h2>') < html.indexOf('>Dutch</h2>'));
+  assert.ok(html.indexOf('>Dutch</h2>') < html.indexOf('>CrazyKrieg</h2>'));
 });
 
 test('rule detail page keeps comparison navigation but removes metadata and toc clutter', () => {
@@ -67,7 +71,7 @@ test('comparison page links all published rulesets', () => {
     { metadata: { slug: 'rand', summary: 'RAND summary' } },
     { metadata: { slug: 'english', summary: 'English summary' } },
     { metadata: { slug: 'crazykrieg', summary: 'CrazyKrieg summary' } },
-    { metadata: { slug: 'dutch', summary: 'Dutch summary' } }
+    dutchEntry
   ]);
   assert.ok(html.includes('/rules/berkeley'));
   assert.ok(html.includes('/rules/cincinnati'));
@@ -93,8 +97,8 @@ test('comparison page links all published rulesets', () => {
   assert.ok(html.includes('>English rules</a>'));
   assert.ok(html.includes('>CrazyKrieg rules</a>'));
   assert.ok(html.includes('>Dutch rules</a>'));
-  assert.ok(html.indexOf('>English rules</a>') < html.indexOf('>CrazyKrieg rules</a>'));
-  assert.ok(html.indexOf('>CrazyKrieg rules</a>') < html.indexOf('>Dutch rules</a>'));
+  assert.ok(html.indexOf('>English rules</a>') < html.indexOf('>Dutch rules</a>'));
+  assert.ok(html.indexOf('>Dutch rules</a>') < html.indexOf('>CrazyKrieg rules</a>'));
   assert.equal((html.match(/“Illegal” or “No” means the try is illegal on the true board/g) || []).length, 5);
   assert.equal((html.match(/After a legal capture, the captured square is announced to both players/g) || []).length, 4);
   assert.equal((html.match(/En passant is announced like a regular capture, using the square from which the pawn is removed/g) || []).length, 5);
@@ -104,8 +108,24 @@ test('comparison page links all published rulesets', () => {
   assert.ok(html.includes('The referee still does not generally name the capturing man or captured man.'));
   assert.ok(!html.includes('Neither the capturing man nor the captured man is named.'));
   assert.ok(html.includes('After a legal capture, the captured square and reserve identity are announced to both players.'));
-  assert.ok(html.includes('The known Dutch note identifies the capture square and whether the capturing man was a pawn or a piece.'));
-  assert.ok(html.includes('Swart problem is framed in an “Are there any?” context'));
+  const table = html.match(/<table class="rules-comparison-table">([\s\S]*?)<\/table>/)[1];
+  const headers = [...table.matchAll(/<th><a[^>]+>([^<]+)<\/a><\/th>/g)].map((match) => match[1]);
+  assert.deepEqual(headers, ['Berkeley', 'Cincinnati', 'Wild 16', 'RAND', 'English', 'Dutch', 'CrazyKrieg']);
+  const rows = [...table.matchAll(/<tr><th scope="row">([^<]+)<\/th>([\s\S]*?)<\/tr>/g)];
+  const keys = ['comparisonIllegal', 'comparisonCaptures', 'comparisonChecks', 'comparisonPawnCaptures', 'comparisonPromotions', 'comparisonReserves', 'comparisonContext'];
+  assert.equal(rows.length, keys.length);
+  for (const [index, row] of rows.entries()) {
+    const cells = [...row[2].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((match) => match[1]);
+    assert.equal(cells.length, 7);
+    assert.ok(dutchEntry.metadata[keys[index]], `missing Dutch source field: ${keys[index]}`);
+    assert.equal(cells[5], dutchEntry.metadata[keys[index]], `Dutch column: ${row[1]}`);
+    assert.notEqual(cells[6], cells[5], `CrazyKrieg column: ${row[1]}`);
+  }
+  assert.ok(html.includes('whether the opponent hears it'));
+  assert.ok(html.includes('adds ‘with Can-I’; other captures do not identify the capturer'));
+  assert.ok(html.includes('En passant wording and square are unspecified'));
+  assert.ok(!html.includes('The known Dutch note identifies the capture square'));
+
   assert.ok(html.includes('Promoted pawns are announced as pawns because they enter reserve as pawns.'));
   assert.ok(html.includes('File, rank, long diagonal, short diagonal, knight, and double checks are announced.'));
   assert.equal((html.match(/File, rank, long diagonal, short diagonal, knight, and double checks are announced/g) || []).length, 5);

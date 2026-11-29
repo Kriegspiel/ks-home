@@ -5,6 +5,14 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.5.8
+
+- **Dutch / Can-I Rules**: publish the BSG 1983 source scan as a PDF, place Dutch
+  immediately before CrazyKrieg in the rules index, comparison, and footer, and
+  render the Dutch summary and comparison wording from canonical `ks-content`.
+  Document the conditional Can-I capture announcement and the source’s open
+  questions without presenting Dutch as an online-play option.
+
 ## ks-home v. 1.5.7
 
 - **Social Previews**: match shared link cards to the current homepage, using its
