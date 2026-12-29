@@ -131,13 +131,13 @@ function prettyRuleLabel(slug = '') {
   return slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 function statOrZero(value) { return Number.isFinite(Number(value)) ? Number(value) : 0; }
-function formatDateLabel(value) { if (!value) return 'Unknown'; const parsed = new Date(value); return Number.isNaN(parsed.getTime()) ? esc(value) : esc(parsed.toLocaleDateString()); }
-function dateTimeAttribute(value) { const parsed = new Date(value); return Number.isNaN(parsed.getTime()) ? String(value || '') : parsed.toISOString().slice(0, 10); }
-function formatUtcTimestamp(value) {
+function dateTimeLabel(value) {
   if (!value) return 'Unknown';
+  if (/^\d{4}-\d\d-\d\d$/.test(value)) return `<time datetime="${value}">${value}</time>`;
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) return esc(value);
-  return esc(parsed.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC'));
+  const iso = parsed.toISOString();
+  return `<time datetime="${iso}" data-instant="${iso}">${iso.slice(0, 19).replace('T', ' ')} UTC</time>`;
 }
 function buildEloSeries(games = []) {
   return [...games]
@@ -145,7 +145,8 @@ function buildEloSeries(games = []) {
     .sort((left, right) => Date.parse(left?.played_at ?? '') - Date.parse(right?.played_at ?? ''))
     .map((game, index) => ({
       index,
-      label: game?.played_at ? new Date(game.played_at).toLocaleDateString() : `Game ${index + 1}`,
+      instant: game?.played_at || '',
+      label: game?.played_at ? new Date(game.played_at).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : `Game ${index + 1}`,
       elo: Number(game.elo_after),
       delta: Number(game?.elo_delta ?? 0)
     }));
@@ -215,7 +216,7 @@ export function renderLeaderboardPage(entries = [], footerEntry = null, generate
     const playerCell = esc(entry.label || entry.handle);
     return `<tr><td>${i + 1}</td><td>${playerCell}</td><td>${entry.rating}</td><td>${entry.gamesPlayed}</td></tr>`;
   }).join('');
-  const updatedAtLabel = formatUtcTimestamp(generatedAt);
+  const updatedAtLabel = dateTimeLabel(generatedAt);
   return renderShell({ footerEntry, title: 'Kriegspiel — Leaderboard', description: 'Top human players by overall rating.', activeNav: '/leaderboard', canonicalPath: '/leaderboard', main: `<section class="content-section"><div class="section-heading"><h1>Leaderboard</h1><p>Top human players by overall rating, refreshed hourly into a static snapshot.</p></div><div class="table-wrap"><table id="leaderboard-table" class="leaderboard-table"><caption>Top human players by overall rating</caption><thead><tr><th>Rank</th><th>Player</th><th>Overall rating</th><th>Games</th></tr></thead><tbody>${rows}</tbody></table></div><p class="page-meta-stamp">More detailed and more recent leaderboard: <a class="text-link" href="https://app.kriegspiel.org/leaderboard">app.kriegspiel.org/leaderboard</a></p><p class="page-meta-stamp">Static snapshot updated ${updatedAtLabel}</p></section>` });
 }
 
@@ -227,7 +228,7 @@ export function renderPublicProfilePage({ profile, games = [], footerEntry = nul
   const displayName = profile?.display_name || profile?.username || 'Unknown player';
   const bio = profile?.profile?.bio ? `<p>${esc(profile.profile.bio)}</p>` : '';
   const chart = eloSeries.length > 0
-    ? `<section class="content-section"><div class="section-heading"><h2>Elo rating</h2><p>Rating history from completed games.</p></div><article class="surface-card"><svg viewBox="0 0 320 112" role="img" aria-label="Elo rating over time" style="width:100%;max-width:32rem;height:auto;display:block"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${esc(eloChart.polyline)}"></polyline>${eloChart.circles.map((point) => `<circle cx="${point.x}" cy="${point.y}" r="3.5" fill="currentColor"><title>${esc(`${point.label}: ${point.elo}${point.delta ? ` (${point.delta > 0 ? '+' : ''}${point.delta})` : ''}`)}</title></circle>`).join('')}</svg><div style="display:flex;justify-content:space-between;gap:1rem;margin-top:.85rem"><span>Start ${esc(eloSeries[0].elo)}</span><span>Latest ${esc(eloSeries[eloSeries.length - 1].elo)}</span></div></article></section>`
+    ? `<section class="content-section"><div class="section-heading"><h2>Elo rating</h2><p>Rating history from completed games.</p></div><article class="surface-card"><svg viewBox="0 0 320 112" role="img" aria-label="Elo rating over time" style="width:100%;max-width:32rem;height:auto;display:block"><polyline fill="none" stroke="currentColor" stroke-width="2.5" points="${esc(eloChart.polyline)}"></polyline>${eloChart.circles.map((point) => `<circle cx="${point.x}" cy="${point.y}" r="3.5" fill="currentColor"><title data-instant="${esc(point.instant)}">${esc(`${point.label}: ${point.elo}${point.delta ? ` (${point.delta > 0 ? '+' : ''}${point.delta})` : ''}`)}</title></circle>`).join('')}</svg><div style="display:flex;justify-content:space-between;gap:1rem;margin-top:.85rem"><span>Start ${esc(eloSeries[0].elo)}</span><span>Latest ${esc(eloSeries[eloSeries.length - 1].elo)}</span></div></article></section>`
     : `<section class="content-section"><div class="section-heading"><h2>Elo rating</h2><p>No completed games with rating history yet.</p></div></section>`;
   return renderShell({
     footerEntry,
@@ -245,12 +246,12 @@ export function renderPublicProfilePage({ profile, games = [], footerEntry = nul
       },
       url: absUrl(`/players/${profile?.username || ''}`)
     },
-    main: `<section class="content-section"><article class="hero-card"><p class="hero-card__eyebrow">${esc(roleLabel)}</p><h1>${esc(displayName)}</h1><p>${profile?.is_bot ? `Bot profile for @${esc(profile?.username || '')}.` : `Player profile for @${esc(profile?.username || '')}.`}</p><p>Member since ${formatDateLabel(profile?.member_since)}</p>${bio}${renderStatsGrid(stats)}</article></section>${chart}<section class="content-section"><p><a class="text-link" href="/leaderboard">Back to leaderboard</a></p></section>`
+    main: `<section class="content-section"><article class="hero-card"><p class="hero-card__eyebrow">${esc(roleLabel)}</p><h1>${esc(displayName)}</h1><p>${profile?.is_bot ? `Bot profile for @${esc(profile?.username || '')}.` : `Player profile for @${esc(profile?.username || '')}.`}</p><p>Member since ${dateTimeLabel(profile?.member_since)}</p>${bio}${renderStatsGrid(stats)}</article></section>${chart}<section class="content-section"><p><a class="text-link" href="/leaderboard">Back to leaderboard</a></p></section>`
   });
 }
 
 export function renderBlogIndex(entries, footerEntry = null) {
-  const items = entries.map((entry) => `<li class="surface-card"><a href="/blog/${esc(entry.metadata.slug)}">${esc(entry.metadata.title)}</a> <small><time datetime="${esc(dateTimeAttribute(entry.metadata.publishedAt))}">${esc(entry.metadata.publishedAt)}</time> • ${esc(entry.metadata.author || 'Kriegspiel Team')} • ${readingTimeLabel(entry.body)}</small><p>${esc(entry.metadata.summary)}</p></li>`).join('');
+  const items = entries.map((entry) => `<li class="surface-card"><a href="/blog/${esc(entry.metadata.slug)}">${esc(entry.metadata.title)}</a> <small>${dateTimeLabel(entry.metadata.publishedAt)} • ${esc(entry.metadata.author || 'Kriegspiel Team')} • ${readingTimeLabel(entry.body)}</small><p>${esc(entry.metadata.summary)}</p></li>`).join('');
   return renderShell({ footerEntry, title: 'Kriegspiel — Blog', description: 'Notes and updates about Kriegspiel.', activeNav: '/blog', canonicalPath: '/blog', main: `<section class="content-section"><div class="section-heading"><h1>Blog</h1><p>Notes and updates about Kriegspiel.</p></div><ul class="stack-list">${items}</ul><p><a class="text-link" href="/blog/archive">Browse archive</a> · <a class="text-link" href="/feed.xml">RSS feed</a></p></section>` });
 }
 
@@ -281,9 +282,9 @@ function readingTimeLabel(text) {
 }
 
 function renderBlogEntryMeta(entry) {
-  const published = `<time datetime="${esc(dateTimeAttribute(entry.metadata.publishedAt))}">${esc(entry.metadata.publishedAt)}</time>`;
+  const published = `${dateTimeLabel(entry.metadata.publishedAt)}`;
   const updated = entry.metadata.updatedAt && entry.metadata.updatedAt !== entry.metadata.publishedAt
-    ? `<span>Updated <time datetime="${esc(dateTimeAttribute(entry.metadata.updatedAt))}">${esc(entry.metadata.updatedAt)}</time></span>`
+    ? `<span>Updated ${dateTimeLabel(entry.metadata.updatedAt)}</span>`
     : '';
   const parts = [
     `<span>By ${esc(entry.metadata.author || 'Kriegspiel Team')}</span>`,

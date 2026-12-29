@@ -5,6 +5,12 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.7.0
+
+Show UTC and local time with the viewer’s time zone and offset for timestamps,
+including the next Saturday meetup. Publication dates supplied without a time
+stay on their original calendar day.
+
 ## ks-home v. 1.5.11
 
 Blog posts can show local PNG screenshots that readers can open at full size.
