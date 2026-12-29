@@ -10,7 +10,7 @@ const distDir = path.join(process.cwd(), "dist");
 assert.ok(blog.includes("/blog/archive"));
 assert.ok(blog.includes("min read"));
 const releases = [...changelog.matchAll(/<article class="release" id="([^"]+)">([\s\S]*?)<\/article>/g)];
-assert.deepEqual(releases.slice(0, 7).map(([, id]) => id), ["v1-0-0", "v1-1-0", "v1-2-0", "v1-3-0", "v1-4-0", "v1-5-0", "v1-6-0"]);
+assert.deepEqual(releases.slice(0, 8).map(([, id]) => id), ["v1-0-0", "v1-1-0", "v1-2-0", "v1-3-0", "v1-4-0", "v1-5-0", "v1-6-0", "v1-7-0"]);
 for (const [index, [, id, html]] of releases.entries()) {
   assert.ok(changelog.includes(`href="#${id}"`));
   assert.match(html, /<h3>.+<\/h3><p>.+<\/p>/);
@@ -18,7 +18,11 @@ for (const [index, [, id, html]] of releases.entries()) {
   if (index > 0) assert.ok(html.includes("since " + releases[index - 1][1].slice(1).replaceAll("-", ".")));
 }
 assert.match(changelog, /id="in-development"[\s\S]*?<h3>In development<\/h3>/);
-assert.match(changelog, /<details class="release-archive">[\s\S]*?href="\/changelog\/2026-12-29-live-spectators"/);
+const spectatorPath = '/changelog/2026-12-29-live-spectators';
+assert.ok(releases[7][2].includes(`href="${spectatorPath}">1.7.0</a>`));
+const archive = changelog.split('<details class="release-archive">')[1];
+assert.ok(archive.includes('/changelog/2026-11-29-app-v1-6-22'));
+assert.ok(!archive.includes(spectatorPath));
 assert.match(blog, /<link rel="icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" sizes="any" \/>/);
 assert.match(blog, /<link rel="shortcut icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" \/>/);
 assert.match(changelog, /<link rel="shortcut icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" \/>/);
