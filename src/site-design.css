@@ -193,6 +193,8 @@ dd { margin: .35rem 0 0; font-size: 1.45rem; font-weight: 500; letter-spacing: -
 .prose-card h2, .prose-card h3 { scroll-margin-top: calc(var(--tier-feature-sticky-top, 49px) + 16px); }
 .prose-card :not(pre) > code { overflow-wrap: anywhere; }
 .prose-card > p + p { margin-top: 1rem; }
+.blog-screenshot { display: block; width: fit-content; max-width: min(100%, 50rem); cursor: zoom-in; }
+.blog-screenshot img { display: block; height: auto; border: 1px solid var(--border); }
 .article-meta { margin: .25rem 0 0; }
 .article-meta small { display: flex; gap: .45rem .7rem; flex-wrap: wrap; align-items: center; color: var(--muted-soft); }
 .article-meta time { color: inherit; }

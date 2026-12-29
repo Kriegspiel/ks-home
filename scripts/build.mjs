@@ -109,7 +109,15 @@ writePage(path.join(dist, 'about/index.html'), renderSiteMarkdownPage(aboutEntry
 writePage(path.join(dist, 'playing/index.html'), renderSiteMarkdownPage(playingEntry, footerEntry));
 writePage(path.join(dist, '404.html'), renderSimplePage('Not Found', footerEntry));
 
-for (const entry of blogEntries) writePage(path.join(dist, 'blog', entry.metadata.slug, 'index.html'), renderBlogDetail(entry, footerEntry));
+for (const entry of blogEntries) {
+  const output = path.join(dist, 'blog', entry.metadata.slug);
+  writePage(path.join(output, 'index.html'), renderBlogDetail(entry, footerEntry));
+  for (const name of entry.images) {
+    const source = path.join(path.dirname(entry.fullPath), name);
+    if (!fs.lstatSync(source).isFile()) throw new Error(`Expected a regular blog image: ${source}`);
+    fs.copyFileSync(source, path.join(output, name));
+  }
+}
 for (const entry of changelogEntries) writePage(path.join(dist, 'changelog', entry.metadata.slug, 'index.html'), renderChangelogDetail(entry, footerEntry));
 for (const entry of rulesEntries) writePage(path.join(dist, 'rules', entry.metadata.slug, 'index.html'), renderRuleDetailPage(entry, changelogEntries, footerEntry));
 for (const profile of publicData.profiles) writePage(path.join(dist, 'players', profile.profile.username, 'index.html'), renderPublicProfilePage({ profile: profile.profile, games: profile.games, footerEntry }));

@@ -5,6 +5,11 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.5.11
+
+Blog posts can show local PNG screenshots that readers can open at full size.
+The public build excludes images belonging to draft posts.
+
 ## ks-home v. 1.5.10
 
 The changelog now shows the main change and highlights for each product

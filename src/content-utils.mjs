@@ -164,6 +164,14 @@ export function markdownToHtml(markdown, options = {}) {
       continue;
     }
 
+    const image = options.imageUrl && trimmed.match(/^!\[([^\]]+)\]\(\.\/([a-z0-9][a-z0-9_-]*\.png)\)$/i);
+    if (image) {
+      flushParagraph();
+      const src = escapeAttribute(options.imageUrl(image[2]));
+      html.push(`<p><a class="blog-screenshot" href="${src}"><img src="${src}" alt="${escapeHtml(image[1])}" loading="lazy" /></a></p>`);
+      continue;
+    }
+
     const includeMatch = trimmed.match(/^::include-code\s+(.+)$/);
     if (includeMatch) {
       flushParagraph();
@@ -693,7 +701,16 @@ function walkCollection(contentRoot, currentDir, collection, allowFolderEntries)
     const raw = fs.readFileSync(fullPath, "utf8");
     const relativePath = path.relative(path.join(contentRoot, collection), fullPath);
     const { metadata, body } = parseFrontmatter(raw);
-    entries.push({ collection, file: relativePath, fullPath, metadata, body, bodyHtml: markdownToHtml(body.trim(), { baseDir: path.dirname(fullPath) }) });
+    const options = { baseDir: path.dirname(fullPath) };
+    const images = new Set();
+    if (collection === "blog") {
+      options.imageUrl = (name) => {
+        images.add(name);
+        return `/blog/${metadata.slug}/${name}`;
+      };
+    }
+    const bodyHtml = markdownToHtml(body.trim(), options);
+    entries.push({ collection, file: relativePath, fullPath, metadata, body, bodyHtml, images });
   }
   return entries;
 }
