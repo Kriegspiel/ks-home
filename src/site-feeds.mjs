@@ -5,7 +5,9 @@ const FEED_DESCRIPTION = "Blog posts and public changelog updates from Kriegspie
 export function buildUpdateFeedEntries(blogEntries = [], changelogEntries = []) {
   return [...blogEntries, ...changelogEntries]
     .map((entry) => ({
-      title: entry.metadata.title,
+      title: entry.collection === "changelog" && entry.metadata.tags?.includes("milestone")
+        ? `${entry.metadata.version} — ${entry.metadata.title}`
+        : entry.metadata.title,
       summary: entry.metadata.summary,
       author: entry.metadata.author || "Kriegspiel Team",
       tags: Array.isArray(entry.metadata.tags) ? entry.metadata.tags : [],
@@ -49,7 +51,7 @@ export function buildSitemapRoutes({
     { path: "/leaderboard", lastmod: generatedAt },
     { path: "/blog", lastmod: latestEntryDate(blogEntries) },
     { path: "/blog/archive", lastmod: latestEntryDate(blogEntries) },
-    { path: "/changelog", lastmod: latestEntryDate(changelogEntries) },
+    { path: "/changelog", lastmod: latestEntryDate([...changelogEntries, siteEntries.changelog].filter(Boolean)) },
     { path: "/rules", lastmod: latestEntryDate(rulesEntries) },
     { path: "/rules/comparison", lastmod: latestEntryDate(rulesEntries) },
     { path: "/privacy", lastmod: siteEntries.privacy?.metadata?.updatedAt },

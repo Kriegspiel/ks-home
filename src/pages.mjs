@@ -306,12 +306,60 @@ export function renderBlogArchive(entries, footerEntry = null) {
   return renderShell({ footerEntry, title: 'Kriegspiel — Blog Archive', description: 'Archive of all blog posts.', activeNav: '/blog', canonicalPath: '/blog/archive', main: `<section class="content-section"><div class="section-heading"><h1>Blog archive</h1></div>${html}</section>` });
 }
 
-export function renderChangelogIndex(entries, footerEntry = null) {
-  const items = entries.map((entry) => `<li class="surface-card"><a href="/changelog/${entry.metadata.slug}">${entry.metadata.version} — ${entry.metadata.title}</a> <small>${entry.metadata.publishedAt}</small><p>${entry.metadata.summary}</p></li>`).join('');
-  return renderShell({ footerEntry, title: 'Kriegspiel — Changelog', description: 'Versioned release history and public change notes.', activeNav: '/changelog', canonicalPath: '/changelog', main: `<section class="content-section"><div class="section-heading"><h1>Changelog</h1><p>Versioned release history.</p></div><ul class="stack-list">${items}</ul></section>` });
+function changelogDate(value) {
+  const label = new Date(value).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
+  return `<time datetime="${esc(value)}">${esc(label)}</time>`;
 }
 
-export const renderChangelogDetail = (entry, footerEntry = null) => renderShell({ footerEntry, title: `Kriegspiel — ${entry.metadata.title}`, description: entry.metadata.summary, activeNav: '/changelog', canonicalPath: `/changelog/${entry.metadata.slug}`, ogType: 'article', structuredData: { '@context': 'https://schema.org', '@type': 'Article', headline: entry.metadata.title, datePublished: entry.metadata.publishedAt, dateModified: entry.metadata.updatedAt, author: { '@type': 'Organization', name: entry.metadata.author }, mainEntityOfPage: absUrl(`/changelog/${entry.metadata.slug}`) }, main: `<article class="prose-card"><h1>${entry.metadata.title}</h1><p><small>Version ${entry.metadata.version} • ${entry.metadata.publishedAt}</small></p><p>${entry.metadata.summary}</p>${entry.bodyHtml}<p><a class="text-link" href="/changelog">Back to changelog</a></p></article>` });
+export function renderChangelogIndex(entries, page, footerEntry = null) {
+  const milestones = [];
+  const notes = [];
+  for (const entry of entries) {
+    if (entry.metadata.tags.includes('milestone')) milestones.push(entry);
+    else notes.push(entry);
+  }
+  milestones.sort((a, b) => a.metadata.version.localeCompare(b.metadata.version, 'en', { numeric: true }));
+
+  const { title, summary, inProgress } = page.metadata;
+  const anchor = (version) => `v${esc(version.replaceAll('.', '-'))}`;
+  const links = milestones.map(({ metadata: { version } }) =>
+    `<a href="#${anchor(version)}">${esc(version)}</a>`).join('');
+  const releases = milestones.map(({ metadata, bodyHtml }) => {
+    const { version, slug, title, summary, releasedAt, publishedAt } = metadata;
+    return `<article class="release" id="${anchor(version)}">
+      <header><h2><a href="/changelog/${esc(slug)}">${esc(version)}</a></h2>${changelogDate(releasedAt || publishedAt)}</header>
+      <div><h3>${esc(title)}</h3><p>${esc(summary)}</p>${bodyHtml}</div>
+    </article>`;
+  }).join('');
+  const archive = notes.map(({ metadata: { title, slug, version, publishedAt } }) => {
+    const label = title.includes(version) ? title : `${version} — ${title}`;
+    return `<li><a href="/changelog/${esc(slug)}">${esc(label)}</a>${changelogDate(publishedAt)}</li>`;
+  }).join('');
+
+  return renderShell({
+    footerEntry, title: `Kriegspiel — ${title}`, description: summary, activeNav: '/changelog', canonicalPath: '/changelog',
+    main: `<h1>${esc(title)}</h1>
+      <nav class="release-nav" aria-label="Jump to version">${links}<a href="#in-development">${esc(inProgress)} in development ↓</a></nav>
+      ${releases}
+      <section class="release" id="in-development">
+        <h2>${esc(inProgress)}</h2><div><h3>In development</h3>${page.bodyHtml}</div>
+      </section>
+      <details class="release-archive"><summary>Individual release notes (${notes.length})</summary><ul>${archive}</ul></details>`
+  });
+}
+
+export function renderChangelogDetail({ metadata, bodyHtml }, footerEntry = null) {
+  const { title, summary, version, slug, publishedAt, releasedAt, updatedAt, author } = metadata;
+  const canonicalPath = `/changelog/${slug}`;
+  const dates = releasedAt
+    ? `Released ${changelogDate(releasedAt)} • Published ${changelogDate(publishedAt)}`
+    : changelogDate(publishedAt);
+  return renderShell({
+    footerEntry, title: `Kriegspiel — ${title}`, description: summary, activeNav: '/changelog', canonicalPath, ogType: 'article',
+    structuredData: { '@context': 'https://schema.org', '@type': 'Article', headline: title, datePublished: publishedAt, dateModified: updatedAt, author: { '@type': 'Organization', name: author }, mainEntityOfPage: absUrl(canonicalPath) },
+    main: `<article class="prose-card"><h1>${esc(title)}</h1><p><small>Version ${esc(version)} • ${dates}</small></p><p>${esc(summary)}</p>${bodyHtml}<p><a class="text-link" href="/changelog">Back to changelog</a></p></article>`
+  });
+}
 
 export function renderRulesPage(entries, changelogEntries, footerEntry = null) {
   const ruleNotes = {

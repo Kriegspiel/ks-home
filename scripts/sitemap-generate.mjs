@@ -7,6 +7,7 @@ import { buildSitemapRoutes, renderSitemap } from "../src/site-feeds.mjs";
 const contentRoot = getContentRoot();
 const blogEntries = loadCollection(contentRoot, "blog");
 const changelogEntries = loadCollection(contentRoot, "changelog");
+const changelogPage = loadSingletonEntry(contentRoot, "site", "changelog");
 const rulesEntries = loadCollection(contentRoot, "rules");
 const homeEntry = loadSingletonEntry(contentRoot, "site", "home");
 const privacyEntry = loadSingletonEntry(contentRoot, "site", "privacy");
@@ -19,7 +20,7 @@ const xml = renderSitemap(buildSitemapRoutes({
   blogEntries,
   changelogEntries,
   rulesEntries,
-  siteEntries: { home: homeEntry, privacy: privacyEntry, terms: termsEntry, about: aboutEntry, playing: playingEntry },
+  siteEntries: { home: homeEntry, changelog: changelogPage, privacy: privacyEntry, terms: termsEntry, about: aboutEntry, playing: playingEntry },
   playerRoutes: Array.isArray(manifest.playerRoutes) ? manifest.playerRoutes : [],
   generatedAt: manifest.generatedAt || new Date().toISOString(),
 }));

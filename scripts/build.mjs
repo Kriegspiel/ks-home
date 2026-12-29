@@ -10,6 +10,7 @@ const generatedAt = new Date().toISOString();
 const contentRoot = getContentRoot();
 const blogEntries = loadCollection(contentRoot, 'blog');
 const changelogEntries = loadCollection(contentRoot, 'changelog');
+const changelogPage = loadSingletonEntry(contentRoot, 'site', 'changelog');
 const rulesEntries = loadCollection(contentRoot, 'rules');
 const homeEntry = loadSingletonEntry(contentRoot, 'site', 'home');
 const privacyEntry = loadSingletonEntry(contentRoot, 'site', 'privacy');
@@ -98,7 +99,7 @@ writePage(path.join(dist, 'index.html'), renderHomePage({ rulesCount: rulesEntri
 writePage(path.join(dist, 'leaderboard/index.html'), renderLeaderboardPage(publicData.entries, footerEntry));
 writePage(path.join(dist, 'blog/index.html'), renderBlogIndex(blogEntries, footerEntry));
 writePage(path.join(dist, 'blog/archive/index.html'), renderBlogArchive(blogEntries, footerEntry));
-writePage(path.join(dist, 'changelog/index.html'), renderChangelogIndex(changelogEntries, footerEntry));
+writePage(path.join(dist, 'changelog/index.html'), renderChangelogIndex(changelogEntries, changelogPage, footerEntry));
 writePage(path.join(dist, 'rules/index.html'), renderRulesPage(rulesEntries, changelogEntries, footerEntry));
 writePage(path.join(dist, 'rules/comparison/index.html'), renderRulesComparisonPage(rulesEntries, footerEntry));
 writePage(path.join(dist, 'subscription/index.html'), renderRedirectPage({ fromPath: '/subscription', toPath: 'https://app.kriegspiel.org/subscription', title: 'Subscription moved', footerEntry }));
@@ -116,7 +117,7 @@ writePage(path.join(dist, 'rules/wild-16/index.html'), renderRedirectPage({ from
 
 const manifest = {
   generatedAt,
-  sourceHash: createHash('sha256').update(JSON.stringify({ blog: blogEntries.map((e) => [e.file, e.metadata.updatedAt]), changelog: changelogEntries.map((e) => [e.file, e.metadata.updatedAt]), rules: rulesEntries.map((e) => [e.file, e.metadata.updatedAt]), site: [[homeEntry.file, homeEntry.metadata.updatedAt], [privacyEntry.file, privacyEntry.metadata.updatedAt], [termsEntry.file, termsEntry.metadata.updatedAt], [aboutEntry.file, aboutEntry.metadata.updatedAt], [playingEntry.file, playingEntry.metadata.updatedAt], [footerEntry.file, footerEntry.metadata.updatedAt]], players: publicData.entries.map((entry) => [entry.username, entry.rating, entry.gamesPlayed]), lobbyStats: lobbyStats?.completed_total ?? null })).digest('hex'),
+  sourceHash: createHash('sha256').update(JSON.stringify({ blog: blogEntries.map((e) => [e.file, e.metadata.updatedAt]), changelog: changelogEntries.map((e) => [e.file, e.metadata.updatedAt]), rules: rulesEntries.map((e) => [e.file, e.metadata.updatedAt]), site: [[homeEntry.file, homeEntry.metadata.updatedAt], [changelogPage.file, changelogPage.metadata.updatedAt], [privacyEntry.file, privacyEntry.metadata.updatedAt], [termsEntry.file, termsEntry.metadata.updatedAt], [aboutEntry.file, aboutEntry.metadata.updatedAt], [playingEntry.file, playingEntry.metadata.updatedAt], [footerEntry.file, footerEntry.metadata.updatedAt]], players: publicData.entries.map((entry) => [entry.username, entry.rating, entry.gamesPlayed]), lobbyStats: lobbyStats?.completed_total ?? null })).digest('hex'),
   blogRoutes: blogEntries.map((entry) => `/blog/${entry.metadata.slug}`),
   changelogRoutes: changelogEntries.map((entry) => `/changelog/${entry.metadata.slug}`),
   ruleRoutes: ['/rules', '/rules/comparison', ...rulesEntries.map((entry) => `/rules/${entry.metadata.slug}`)],
@@ -132,7 +133,7 @@ writePage(path.join(dist, 'sitemap.xml'), renderSitemap(buildSitemapRoutes({
   blogEntries,
   changelogEntries,
   rulesEntries,
-  siteEntries: { home: homeEntry, privacy: privacyEntry, terms: termsEntry, about: aboutEntry, playing: playingEntry },
+  siteEntries: { home: homeEntry, changelog: changelogPage, privacy: privacyEntry, terms: termsEntry, about: aboutEntry, playing: playingEntry },
   playerRoutes: manifest.playerRoutes,
   generatedAt,
 })));
