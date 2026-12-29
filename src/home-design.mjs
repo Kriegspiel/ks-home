@@ -63,7 +63,7 @@ export function renderHomeDesign(content = {}) {
     <section class="ks-community" aria-labelledby="ks-community-title">
       <div class="ks-wrap ks-community-inner">
         <div class="ks-community-label">${esc(content.communityLabelLine1)}<br> ${esc(content.communityLabelLine2)}</div>
-        <div><h2 id="ks-community-title">${esc(content.communityInviteTitle)}</h2><p>${esc(content.communityInviteBody)}</p></div>
+        <div><h2 id="ks-community-title">${esc(content.communityInviteTitle)}</h2><p data-weekly-meetup>${esc(content.communityInviteBody)}</p></div>
         <a class="ks-community-link" href="${esc(content.communityInviteCtaHref)}">${esc(content.communityInviteCtaLabel)} <span class="ks-arrow" aria-hidden="true">↗</span></a>
       </div>
     </section>

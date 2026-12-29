@@ -52,3 +52,31 @@
   }, { passive: true });
   syncHeaderHeight();
 })();
+
+// Keep the UTC fallback usable with scripts disabled or no identifiable viewer zone.
+(() => {
+  let zone;
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return; }
+  if (!zone) return;
+  const local = (date) => {
+    const offset = -date.getTimezoneOffset();
+    const clock = new Date(date.getTime() + offset * 60000).toISOString().slice(0, 19).replace('T', ' ');
+    const pad = (n) => String(n).padStart(2, '0');
+    const difference = `${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
+    return `${clock} ${zone} (UTC${offset < 0 ? '−' : '+'}${difference})`;
+  };
+  for (const stamp of document.querySelectorAll?.('[data-instant]') || []) {
+    const date = new Date(stamp.dataset.instant);
+    if (Number.isFinite(date.getTime())) stamp.textContent = stamp.textContent.replace(' UTC', ` UTC · ${local(date)}`);
+  }
+  const meetup = document.querySelector('[data-weekly-meetup]');
+  const time = meetup?.textContent?.match(/Saturdays, (\d\d):(\d\d) UTC/);
+  if (time) {
+    const now = new Date();
+    const next = new Date(now);
+    next.setUTCDate(now.getUTCDate() + 6 - now.getUTCDay());
+    next.setUTCHours(Number(time[1]), Number(time[2]), 0, 0);
+    if (next < now) next.setUTCDate(next.getUTCDate() + 7);
+    meetup.textContent += ` · Next on ${next.toISOString().slice(0, 10)} UTC · ${local(next)}`;
+  }
+})();
