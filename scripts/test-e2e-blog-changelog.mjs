@@ -9,7 +9,16 @@ const changelog = fs.readFileSync(path.join(process.cwd(), "dist/changelog/index
 const distDir = path.join(process.cwd(), "dist");
 assert.ok(blog.includes("/blog/archive"));
 assert.ok(blog.includes("min read"));
-assert.ok(changelog.includes("Versioned release history"));
+const releases = [...changelog.matchAll(/<article class="release" id="([^"]+)">([\s\S]*?)<\/article>/g)];
+assert.deepEqual(releases.slice(0, 7).map(([, id]) => id), ["v1-0-0", "v1-1-0", "v1-2-0", "v1-3-0", "v1-4-0", "v1-5-0", "v1-6-0"]);
+for (const [index, [, id, html]] of releases.entries()) {
+  assert.ok(changelog.includes(`href="#${id}"`));
+  assert.match(html, /<h3>.+<\/h3><p>.+<\/p>/);
+  assert.ok(html.includes("<ul><li>"));
+  if (index > 0) assert.ok(html.includes("since " + releases[index - 1][1].slice(1).replaceAll("-", ".")));
+}
+assert.match(changelog, /id="in-development"[\s\S]*?<h3>In development<\/h3>/);
+assert.match(changelog, /<details class="release-archive">[\s\S]*?href="\/changelog\/2026-12-29-live-spectators"/);
 assert.match(blog, /<link rel="icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" sizes="any" \/>/);
 assert.match(blog, /<link rel="shortcut icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" \/>/);
 assert.match(changelog, /<link rel="shortcut icon" href="https:\/\/kriegspiel\.org\/favicon\.ico\?v=ks-org-20260330" \/>/);

@@ -5,6 +5,13 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.5.10
+
+The changelog now shows the main change and highlights for each product
+milestone in version order. Jump to a release or see what’s in development.
+Individual updates remain in the expandable archive, at their original
+addresses and in the update feeds.
+
 ## ks-home v. 1.5.9
 
 List Dutch / Can-I as playable in the rules directory and show the online referee conventions in the comparison. The Dutch rules page credits the BSG scan and invites historical corrections.
