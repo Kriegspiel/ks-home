@@ -21,7 +21,7 @@ if (/blog|changelog/.test(grep)) {
   const changelog = fs.readFileSync(path.join(process.cwd(), "dist", "changelog", "index.html"), "utf8");
   assert.ok(blog.includes("/blog/archive"));
   assert.ok(changelog.includes('<h1>Changelog</h1>'));
-  assert.match(changelog, /id="v1-0-0"[\s\S]+id="v1-6-0"[\s\S]+id="in-development"[\s\S]+<details class="release-archive">/);
+  assert.match(changelog, /id="v1-0-0"[\s\S]+id="v1-6-0"[\s\S]+id="v1-7-0"[\s\S]+id="in-development"[\s\S]+<details class="release-archive">/);
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "blog", "welcome", "index.html")));
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "changelog", "2026-03-27-slice-940-trust-discoverability", "index.html")));
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "changelog", "2026-04-01-v1-0-0", "index.html")));
