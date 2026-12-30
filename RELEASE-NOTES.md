@@ -5,6 +5,12 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.7.1
+
+The changelog shows published milestones newest first, with plain version
+headings and the highlights on the page. Individual updates remain available
+at their original addresses and in the feeds.
+
 ## ks-home v. 1.7.0
 
 Show UTC and local time with the viewer’s time zone and offset for timestamps,
