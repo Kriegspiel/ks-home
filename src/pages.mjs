@@ -308,6 +308,7 @@ export function renderBlogArchive(entries, footerEntry = null) {
 }
 
 function changelogDate(value) {
+  if (!/^\d{4}-\d\d-\d\d$/.test(value)) return dateTimeLabel(value);
   const label = new Date(value).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   return `<time datetime="${esc(value)}">${esc(label)}</time>`;
 }

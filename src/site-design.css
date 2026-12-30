@@ -285,3 +285,36 @@ html[data-theme="dark"] pre code .hljs-title,html[data-theme="dark"] pre code .h
 html[data-theme="dark"] pre code .hljs-string,html[data-theme="dark"] pre code .hljs-attr,html[data-theme="dark"] pre code .hljs-attribute,html[data-theme="dark"] pre code .hljs-template-variable{color:#a5d6ff;}
 html[data-theme="dark"] pre code .hljs-number,html[data-theme="dark"] pre code .hljs-literal,html[data-theme="dark"] pre code .hljs-symbol,html[data-theme="dark"] pre code .hljs-variable,html[data-theme="dark"] pre code .hljs-bullet{color:#79c0ff;}
 html[data-theme="dark"] pre code .hljs-built_in,html[data-theme="dark"] pre code .hljs-type,html[data-theme="dark"] pre code .hljs-class .hljs-title{color:#ffa657;}
+
+time[data-instant] {
+  display: inline-grid;
+  max-width: 100%;
+  vertical-align: top;
+  text-align: left;
+  color: var(--muted);
+  font-size: .8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  white-space: normal;
+  overflow-wrap: normal;
+}
+time[data-instant][tabindex] { cursor: help; }
+time[data-instant]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.next-meetup { display: flex; gap: .75rem; margin-top: .625rem; line-height: 1.125rem; }
+#zone-tooltip {
+  position: fixed;
+  z-index: 1100;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 16px));
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+  padding: .4rem .6rem;
+  border-radius: 2px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: .75rem;
+  line-height: 1.4;
+  pointer-events: none;
+}

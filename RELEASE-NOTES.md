@@ -5,6 +5,12 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.7.2
+
+Each timestamp shows UTC above the local time and city. Hover, focus or tap to
+see the full time zone and its UTC offset on that date. The next Saturday meetup
+uses the same layout.
+
 ## ks-home v. 1.7.1
 
 The changelog shows published milestones newest first, with plain version

@@ -58,25 +58,78 @@
   let zone;
   try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return; }
   if (!zone) return;
-  const local = (date) => {
-    const offset = -date.getTimezoneOffset();
-    const clock = new Date(date.getTime() + offset * 60000).toISOString().slice(0, 19).replace('T', ' ');
-    const pad = (n) => String(n).padStart(2, '0');
-    const difference = `${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
-    return `${clock} ${zone} (UTC${offset < 0 ? '−' : '+'}${difference})`;
-  };
-  for (const stamp of document.querySelectorAll?.('[data-instant]') || []) {
-    const date = new Date(stamp.dataset.instant);
-    if (Number.isFinite(date.getTime())) stamp.textContent = stamp.textContent.replace(' UTC', ` UTC · ${local(date)}`);
+  const city = zone.split('/').at(-1).replaceAll('_', ' ');
+  const clock = date => date.toISOString().slice(0, 19).replace('T', ' ');
+  const pad = n => String(n).padStart(2, '0');
+
+  let active;
+  function dismiss() {
+    if (!active) return;
+    active.stamp.removeAttribute('aria-describedby');
+    active.tip.remove();
+    active = null;
   }
+
+  function enhance(stamp, date) {
+    const offset = -date.getTimezoneOffset();
+    const difference = pad(Math.floor(Math.abs(offset) / 60)) + ':' + pad(Math.abs(offset) % 60);
+    const detail = zone + ' (UTC' + (offset < 0 ? '−' : '+') + difference + ')';
+    const local = clock(new Date(date.getTime() + offset * 60000)) + ' ' + city;
+    // SVG chart points already have native tooltips. Keep the rating in its own line.
+    if (stamp.localName === 'title') {
+      stamp.textContent = stamp.textContent.replace(' UTC: ', ' UTC\n' + local + '\n' + detail + '\n');
+      return;
+    }
+    const row = document.createElement('span');
+    row.textContent = local;
+    stamp.append(' ', row);
+    stamp.tabIndex = 0;
+
+    function show() {
+      if (active?.stamp === stamp) return;
+      dismiss();
+      const tip = document.createElement('span');
+      tip.id = 'zone-tooltip';
+      tip.setAttribute('role', 'tooltip');
+      tip.textContent = detail;
+      document.body.append(tip);
+      const rect = stamp.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - tip.offsetWidth - 8)) + 'px';
+      tip.style.top = (rect.bottom + tip.offsetHeight + 8 > window.innerHeight
+        ? rect.top - tip.offsetHeight - 6 : rect.bottom + 6) + 'px';
+      stamp.setAttribute('aria-describedby', tip.id);
+      active = { stamp, tip };
+    }
+    for (const event of ['pointerenter', 'focus', 'click']) stamp.addEventListener(event, show);
+    for (const event of ['pointerleave', 'blur']) stamp.addEventListener(event, () => {
+      if (active?.stamp === stamp) dismiss();
+    });
+  }
+
+  const stamps = document.querySelectorAll?.('[data-instant]') || [];
   const meetup = document.querySelector('[data-weekly-meetup]');
   const time = meetup?.textContent?.match(/Saturdays, (\d\d):(\d\d) UTC/);
+  if (!stamps.length && !time) return;
+  window.addEventListener('scroll', dismiss, true);
+  window.addEventListener('resize', dismiss);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') dismiss(); });
+  for (const stamp of stamps) {
+    const date = new Date(stamp.dataset.instant);
+    if (Number.isFinite(date.getTime())) enhance(stamp, date);
+  }
   if (time) {
     const now = new Date();
     const next = new Date(now);
     next.setUTCDate(now.getUTCDate() + 6 - now.getUTCDay());
     next.setUTCHours(Number(time[1]), Number(time[2]), 0, 0);
     if (next < now) next.setUTCDate(next.getUTCDate() + 7);
-    meetup.textContent += ` · Next on ${next.toISOString().slice(0, 10)} UTC · ${local(next)}`;
+    const stamp = document.createElement('time');
+    stamp.dateTime = stamp.dataset.instant = next.toISOString();
+    stamp.textContent = clock(next) + ' UTC';
+    enhance(stamp, next);
+    const line = document.createElement('span');
+    line.className = 'next-meetup';
+    line.append('Next ', stamp);
+    meetup.append(line);
   }
 })();
