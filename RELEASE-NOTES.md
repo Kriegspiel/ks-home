@@ -5,6 +5,11 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.7.3
+
+Public rating charts now convert older game times to the viewer’s local time
+correctly, including games recorded without an explicit UTC suffix.
+
 ## ks-home v. 1.7.2
 
 Each timestamp shows UTC above the local time and city. Hover, focus or tap to

@@ -75,3 +75,25 @@ test('keeps the server UTC fallback when the browser cannot identify the zone', 
   runInNewContext(code, { Intl: { DateTimeFormat() { throw new Error(); } } });
   runInNewContext(code, { Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({}) }) } });
 });
+
+test('normalizes legacy UTC game times before sending chart points to the browser', () => {
+  const previous = process.env.TZ;
+  try {
+    process.env.TZ = 'America/Los_Angeles';
+    const html = renderPublicProfilePage({
+      profile: { member_since: '2026-10-11T02:04:35.523000' },
+      games: [
+        { played_at: '2026-10-11T02:47:43.802000', elo_after: 1207, elo_delta: 7 },
+        { played_at: '2026-10-11T08:00:00+05:45', elo_after: 1200 },
+      ],
+    });
+    assert.ok(html.includes('data-instant="2026-10-11T02:04:35.523Z">2026-10-11 02:04:35 UTC'));
+    assert.deepEqual([...html.matchAll(/<title data-instant="([^"]+)">([^<]+)<\/title>/g)].map(match => match.slice(1)), [
+      ['2026-10-11T02:15:00.000Z', '2026-10-11 02:15:00 UTC: 1200'],
+      ['2026-10-11T02:47:43.802Z', '2026-10-11 02:47:43 UTC: 1207 (+7)'],
+    ]);
+  } finally {
+    if (previous) process.env.TZ = previous;
+    else delete process.env.TZ;
+  }
+});
