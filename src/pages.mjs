@@ -131,22 +131,36 @@ function prettyRuleLabel(slug = '') {
   return slug.charAt(0).toUpperCase() + slug.slice(1);
 }
 function statOrZero(value) { return Number.isFinite(Number(value)) ? Number(value) : 0; }
+const calendarDate = /^\d{4}-\d\d-\d\d$/;
+
+// Legacy game and profile timestamps omit the UTC suffix. Normalize once
+// so the build host and the viewer's browser agree on the same instant.
+function timestamp(value) {
+  if (!value || calendarDate.test(value)) return { iso: '', label: value };
+  const utc = typeof value === 'string' && /T\d\d:\d\d(:\d\d(\.\d+)?)?$/.test(value);
+  const date = new Date(utc ? value + 'Z' : value);
+  if (Number.isNaN(date.getTime())) return { iso: '', label: value };
+  const iso = date.toISOString();
+  return { iso, label: iso.slice(0, 19).replace('T', ' ') + ' UTC' };
+}
+
 function dateTimeLabel(value) {
   if (!value) return 'Unknown';
-  if (/^\d{4}-\d\d-\d\d$/.test(value)) return `<time datetime="${value}">${value}</time>`;
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return esc(value);
-  const iso = parsed.toISOString();
-  return `<time datetime="${iso}" data-instant="${iso}">${iso.slice(0, 19).replace('T', ' ')} UTC</time>`;
+  if (calendarDate.test(value)) return `<time datetime="${value}">${value}</time>`;
+  const { iso, label } = timestamp(value);
+  if (!iso) return esc(label);
+  return `<time datetime="${iso}" data-instant="${iso}">${label}</time>`;
 }
+
 function buildEloSeries(games = []) {
-  return [...games]
+  return games
     .filter((game) => Number.isFinite(Number(game?.elo_after)))
-    .sort((left, right) => Date.parse(left?.played_at ?? '') - Date.parse(right?.played_at ?? ''))
-    .map((game, index) => ({
+    .map(game => ({ game, ...timestamp(game.played_at) }))
+    .sort((left, right) => Date.parse(left.iso) - Date.parse(right.iso))
+    .map(({ game, iso, label }, index) => ({
       index,
-      instant: game?.played_at || '',
-      label: game?.played_at ? new Date(game.played_at).toISOString().slice(0, 19).replace('T', ' ') + ' UTC' : `Game ${index + 1}`,
+      instant: iso,
+      label: label || `Game ${index + 1}`,
       elo: Number(game.elo_after),
       delta: Number(game?.elo_delta ?? 0)
     }));
@@ -308,7 +322,7 @@ export function renderBlogArchive(entries, footerEntry = null) {
 }
 
 function changelogDate(value) {
-  if (!/^\d{4}-\d\d-\d\d$/.test(value)) return dateTimeLabel(value);
+  if (!calendarDate.test(value)) return dateTimeLabel(value);
   const label = new Date(value).toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
   return `<time datetime="${esc(value)}">${esc(label)}</time>`;
 }
