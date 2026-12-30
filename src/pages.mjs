@@ -144,10 +144,11 @@ function timestamp(value) {
   return { iso, label: iso.slice(0, 19).replace('T', ' ') + ' UTC' };
 }
 
-function dateTimeLabel(value) {
+function dateTimeLabel(value, { dateOnly = false } = {}) {
   if (!value) return 'Unknown';
-  if (calendarDate.test(value)) return `<time datetime="${value}">${value}</time>`;
   const { iso, label } = timestamp(value);
+  const day = dateOnly && iso ? iso.slice(0, 10) : value;
+  if (calendarDate.test(day)) return `<time datetime="${day}">${day}</time>`;
   if (!iso) return esc(label);
   return `<time datetime="${iso}" data-instant="${iso}">${label}</time>`;
 }
@@ -260,7 +261,7 @@ export function renderPublicProfilePage({ profile, games = [], footerEntry = nul
       },
       url: absUrl(`/players/${profile?.username || ''}`)
     },
-    main: `<section class="content-section"><article class="hero-card"><p class="hero-card__eyebrow">${esc(roleLabel)}</p><h1>${esc(displayName)}</h1><p>${profile?.is_bot ? `Bot profile for @${esc(profile?.username || '')}.` : `Player profile for @${esc(profile?.username || '')}.`}</p><p>Member since ${dateTimeLabel(profile?.member_since)}</p>${bio}${renderStatsGrid(stats)}</article></section>${chart}<section class="content-section"><p><a class="text-link" href="/leaderboard">Back to leaderboard</a></p></section>`
+    main: `<section class="content-section"><article class="hero-card"><p class="hero-card__eyebrow">${esc(roleLabel)}</p><h1>${esc(displayName)}</h1><p>${profile?.is_bot ? `Bot profile for @${esc(profile?.username || '')}.` : `Player profile for @${esc(profile?.username || '')}.`}</p><p>Member since ${dateTimeLabel(profile?.member_since, { dateOnly: true })}</p>${bio}${renderStatsGrid(stats)}</article></section>${chart}<section class="content-section"><p><a class="text-link" href="/leaderboard">Back to leaderboard</a></p></section>`
   });
 }
 

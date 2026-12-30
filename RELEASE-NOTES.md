@@ -5,6 +5,11 @@ history. New runtime/site releases should add a section at the top when
 `package.json` changes version. Test-only and docs-only changes do not need
 version entries unless they ship a user-visible change.
 
+## ks-home v. 1.7.4
+
+Public profiles now show just the UTC registration date beside “Member since”.
+Rating charts still show both UTC and local time.
+
 ## ks-home v. 1.7.3
 
 Public rating charts now convert older game times to the viewer’s local time

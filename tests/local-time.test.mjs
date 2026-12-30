@@ -12,6 +12,13 @@ test('renders UTC first and never moves a date-only value to another day', () =>
   assert.match(renderPublicProfilePage({ profile: { member_since: '2027-01-10' } }), /<time datetime="2027-01-10">2027-01-10<\/time>/);
 });
 
+test('membership is the same UTC date for legacy timestamps and explicit offsets', () => {
+  for (const member_since of ['2026-04-03T23:09:06.731000', '2026-04-04T01:09:06+02:00']) {
+    const html = renderPublicProfilePage({ profile: { member_since } });
+    assert.ok(html.includes('Member since <time datetime="2026-04-03">2026-04-03</time></p>'));
+  }
+});
+
 function element(localName) {
   const events = {};
   return {
@@ -87,7 +94,7 @@ test('normalizes legacy UTC game times before sending chart points to the browse
         { played_at: '2026-10-11T08:00:00+05:45', elo_after: 1200 },
       ],
     });
-    assert.ok(html.includes('data-instant="2026-10-11T02:04:35.523Z">2026-10-11 02:04:35 UTC'));
+    assert.ok(html.includes('Member since <time datetime="2026-10-11">2026-10-11</time></p>'));
     assert.deepEqual([...html.matchAll(/<title data-instant="([^"]+)">([^<]+)<\/title>/g)].map(match => match.slice(1)), [
       ['2026-10-11T02:15:00.000Z', '2026-10-11 02:15:00 UTC: 1200'],
       ['2026-10-11T02:47:43.802Z', '2026-10-11 02:47:43 UTC: 1207 (+7)'],
