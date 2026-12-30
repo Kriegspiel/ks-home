@@ -313,39 +313,23 @@ function changelogDate(value) {
 }
 
 export function renderChangelogIndex(entries, page, footerEntry = null) {
-  const milestones = [];
-  const notes = [];
-  for (const entry of entries) {
-    if (entry.metadata.tags.includes('milestone')) milestones.push(entry);
-    else notes.push(entry);
-  }
-  milestones.sort((a, b) => a.metadata.version.localeCompare(b.metadata.version, 'en', { numeric: true }));
+  const milestones = entries
+    .filter(({ metadata }) => metadata.tags.includes('milestone'))
+    .sort((a, b) => b.metadata.version.localeCompare(a.metadata.version, 'en', { numeric: true }));
 
-  const { title, summary, inProgress } = page.metadata;
+  const { title, summary } = page.metadata;
   const anchor = (version) => `v${esc(version.replaceAll('.', '-'))}`;
-  const links = milestones.map(({ metadata: { version } }) =>
-    `<a href="#${anchor(version)}">${esc(version)}</a>`).join('');
   const releases = milestones.map(({ metadata, bodyHtml }) => {
-    const { version, slug, title, summary, releasedAt, publishedAt } = metadata;
+    const { version, title, summary, releasedAt, publishedAt } = metadata;
     return `<article class="release" id="${anchor(version)}">
-      <header><h2><a href="/changelog/${esc(slug)}">${esc(version)}</a></h2>${changelogDate(releasedAt || publishedAt)}</header>
+      <header><h2>${esc(version)}</h2>${changelogDate(releasedAt || publishedAt)}</header>
       <div><h3>${esc(title)}</h3><p>${esc(summary)}</p>${bodyHtml}</div>
     </article>`;
-  }).join('');
-  const archive = notes.map(({ metadata: { title, slug, version, publishedAt } }) => {
-    const label = title.includes(version) ? title : `${version} — ${title}`;
-    return `<li><a href="/changelog/${esc(slug)}">${esc(label)}</a>${changelogDate(publishedAt)}</li>`;
   }).join('');
 
   return renderShell({
     footerEntry, title: `Kriegspiel — ${title}`, description: summary, activeNav: '/changelog', canonicalPath: '/changelog',
-    main: `<h1>${esc(title)}</h1>
-      <nav class="release-nav" aria-label="Jump to version">${links}<a href="#in-development">${esc(inProgress)} in development ↓</a></nav>
-      ${releases}
-      <section class="release" id="in-development">
-        <h2>${esc(inProgress)}</h2><div><h3>In development</h3>${page.bodyHtml}</div>
-      </section>
-      <details class="release-archive"><summary>Individual release notes (${notes.length})</summary><ul>${archive}</ul></details>`
+    main: `<h1>${esc(title)}</h1>${releases}`
   });
 }
 
