@@ -10,7 +10,7 @@ const distDir = path.join(process.cwd(), "dist");
 assert.ok(blog.includes("/blog/archive"));
 assert.ok(blog.includes("min read"));
 const releases = [...changelog.matchAll(/<article class="release" id="([^"]+)">([\s\S]*?)<\/article>/g)];
-assert.deepEqual(releases.slice(-10).map(([, id]) => id), ["v1-7-4", "v1-7-0", "v1-6-0", "v1-5-0", "v1-4-0", "v1-3-0", "v1-2-0", "v1-1-0", "v1-0-0", "v0-9-40"]);
+assert.deepEqual(releases.slice(-9).map(([, id]) => id), ["v1-7-4", "v1-6-0", "v1-5-0", "v1-4-0", "v1-3-0", "v1-2-0", "v1-1-0", "v1-0-0", "v0-9-40"]);
 for (const [index, [, id, html]] of releases.entries()) {
   const version = id.slice(1).replaceAll("-", ".");
   assert.ok(html.includes(`<h2>${version}</h2><time`));
@@ -23,6 +23,8 @@ for (const [index, [, id, html]] of releases.entries()) {
   }
 }
 const release174 = releases.find(([, id]) => id === "v1-7-4")[2];
+assert.doesNotMatch(changelog, /id="v1-7-0"|since 1\.7\.0/);
+assert.match(release174, /Dutch \/ Can-I[\s\S]+Wild 16/);
 for (const topic of ["Achievements", "Tournaments", "Spectators"]) {
   assert.ok(release174.includes(`<strong>${topic}</strong>`));
 }

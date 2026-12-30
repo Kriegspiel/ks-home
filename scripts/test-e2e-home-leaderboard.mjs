@@ -22,7 +22,7 @@ if (/blog|changelog/.test(grep)) {
   assert.ok(blog.includes("/blog/archive"));
   assert.ok(changelog.includes('<h1>Changelog</h1>'));
   assert.match(changelog, /id="v1-7-4"[\s\S]+id="v1-6-0"[\s\S]+id="v1-0-0"[\s\S]+id="v0-9-40"/);
-  assert.doesNotMatch(changelog, /Jump to version|id="in-development"|Individual release notes|<h2><a href="\/changelog\//);
+  assert.doesNotMatch(changelog, /id="v1-7-0"|Jump to version|id="in-development"|Individual release notes|<h2><a href="\/changelog\//);
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "blog", "welcome", "index.html")));
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "changelog", "2026-03-27-slice-940-trust-discoverability", "index.html")));
   assert.ok(fs.existsSync(path.join(process.cwd(), "dist", "changelog", "2026-04-01-v1-0-0", "index.html")));
